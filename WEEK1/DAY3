@@ -1,0 +1,36 @@
+# TOKEN USAGE
+from pathlib import Path
+from dotenv import load_dotenv
+import os
+from groq import Groq
+
+load_dotenv()
+my_api_key=os.getenv("GROQ_API_KEY")
+
+if not Path(".env").exists():
+    raise ValueError(".env file nahi mila. Please create a .env file with your GROQ_API_KEY.")
+
+if not my_api_key:
+    raise ValueError("GROQ_API_KEY kaha hai?") 
+
+client = Groq(api_key=my_api_key)
+
+model ="llama-3.3-70b-versatile"
+role = "user"
+#3 prompts
+prompt1 ="Hi!"
+prompt2 ="explain time complexity of binary search algorithm but under 100 words:"
+prompt3="Do you know what is the best way to learn programming?"
+
+prompts = [prompt1, prompt2, prompt3]
+for prompt in prompts:
+    message = {"role": role, "content": prompt}
+    messages = [message]
+    response = client.chat.completions.create(model=model, messages=messages,max_tokens=100)
+    usage=response.usage
+    print(f"prompt: {prompt} --> your token: {usage.prompt_tokens}, completion token: {usage.completion_tokens}, total token: {usage.total_tokens} finish reason: {response.choices[0].finish_reason}")
+
+#print("*************************************************")
+
+#answer = response.choices[0].message.content
+#print(answer)
